@@ -1,0 +1,33 @@
+name: Render Orca echo keymap
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Keymap-Orca echo JP.json'
+      - '.github/workflows/keymap.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: orca-keymap-main
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: tererun/orca-echo-keymap-renderer@v1
+        with:
+          config: 'Keymap-Orca echo JP.json'
+      - name: Commit changed diagrams
+        run: |
+          git add -- README.md keymap/layer-*.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: refresh Orca echo keymap'
+          git push origin HEAD:main
